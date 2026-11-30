@@ -37,5 +37,6 @@
 
 **AIからできること**
 
-- 工数は `stream_workflow_effort_get` で読むことだけできる
-- タイマーの開始・停止、工数の記録、予定工数の設定はできない。KEELLの画面で操作してもらう
+- 工数は `stream_workflow_effort_get` で読める
+- 予定工数は、画面と同じくテンプレートのタスクに設定できる（`task_template_create`・`task_template_update` の `estimatedEffortMinutes`、分単位）
+- タイマーの開始・停止と工数の記録はできない。KEELLの画面で操作してもらう
