@@ -2,7 +2,11 @@
 
 KEELL公式Skill（keell）の変更点です。版の付け方：小さな直しは 0.x.y、項目の追加は 0.x.0。
 
-## 未リリース
+## v0.3.1（2026-11-30）
+- 使える条件に、AIツール側のプランも対象である必要があることを追加（Claudeは全プラン）。API・MCPの利用ガイドへのリンクを追加
+- ClaudeのTeam・Enterpriseで毎回確認が出るときの原因（組織の設定）を追加
+- タスクの担当者を設定できる人を追加
+- 予定工数をAIからも設定できるように変更（「いまできないこと」から外す。画面と同じくテンプレートで設定する）
 - Claude Code のプラグイン名を `keell` から `keell-official` に変更（Claudeのプラグインディレクトリの審査で、既存の別プラグイン名と似ていると判定されたため）。すでに `keell@keell-skills` を入れている場合は、`/plugin uninstall keell@keell-skills` のあと `/plugin install keell-official@keell-skills` で入れ直す。Skill名 `keell` と keell.zip は変わらない
 - プラグインのREADMEに英語の説明を追加
 - 「いまできないこと」から「承認」を削除（KEELLに承認の機能はないため）
