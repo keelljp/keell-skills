@@ -4,6 +4,7 @@ KEELL（キール）をClaudeから使うための、KEELL公式のプラグイ�
 
 - KEELLのタスク・ストリーム・テンプレート・レポートを、正確な日付（日本時間）で、確認を取りながら操作する
 - KEELLの仕様（権限、定期作成、マイタスクの公開範囲など）について、同梱の参考ファイルをもとに答える
+- タスクから開いて使うKEELLのアプリを、同梱のひな形とSDKで作り、登録してタスクに紐づける
 
 使うには、KEELLのコネクタ（MCP）をつないでおく必要があります。KEELLのStandardプラン（トライアル中を含む）で使えます。
 
@@ -20,6 +21,7 @@ With this plugin, Claude can:
 - Start a stream from a template as a draft, then publish it after you check it
 - Summarize how far a stream has progressed, and review reports such as working time and waiting time
 - Answer questions about how KEELL works (permissions, recurring tasks, visibility of My Tasks)
+- Build a KEELL app (a small static web app opened from a task) with the bundled template and SDK, register it, and bind it to tasks
 
 ### Setup
 
