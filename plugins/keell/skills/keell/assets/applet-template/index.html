@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>サンプルアプリ</title>
+		<link rel="stylesheet" href="./style.css" />
+	</head>
+	<body>
+		<main>
+			<p id="status">KEELL に接続しています…</p>
+			<dl id="params"></dl>
+			<label>工数（分） <input id="effort" type="number" min="1" step="1" value="30" /></label>
+			<button id="complete" type="button" disabled>完了する</button>
+		</main>
+		<script src="./keell-applet.js"></script>
+		<script src="./app.js"></script>
+	</body>
+</html>
