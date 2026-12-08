@@ -118,9 +118,9 @@ const app = await keell.ready();
 
 | キー | 型 | 内容 |
 |---|---|---|
-| `params` | `{ [key: string]: string }` | タスクに設定されたパラメータ。値はすべて文字列。値の元になるストリームプロパティが未設定なら空文字 |
+| `params` | `{ [key: string]: string }` | タスクに設定されたパラメータ。値はすべて文字列。値の元になるストリームプロパティが未設定なら空文字（マイタスクにはストリームのプロパティがないので、プロパティから渡す値は常に空文字） |
 | `taskId` | string | 開いたタスクのID |
-| `streamId` | string | タスクが属するストリームのID |
+| `streamId` | string / null | タスクが属するストリームのID。マイタスクのときは `null` |
 | `workspace` | string | ワークスペース名 |
 
 - `mode` が `preview` のときは `context` が空（`{}`）
@@ -208,7 +208,7 @@ await app.attachFile(blob, "result.csv");
 
 **紐づけ（`applet_task_bind` / `applet_task_template_bind`）**
 
-- `params` は `{ key, source, value }` の配列。`source: "literal"` は `value` をそのまま渡し、`source: "property"` は `value` に書いたストリームプロパティのキーの値を渡す
+- `params` は `{ key, source, value }` の配列。`source: "literal"` は `value` をそのまま渡し、`source: "property"` は `value` に書いたストリームプロパティのキーの値を渡す。マイタスクに紐づけるときは `property` の値が常に空文字になるので、`literal` を使う
 - `params` は送った内容で**置き換わる**。すでに紐づいているタスクのパラメータを1つ足すときも、今のパラメータを全部送る
 - `completeOnlyByApplet: true` にすると、タスクはアプリからしか完了できなくなる。アプリが動かないと誰も完了できなくなるので、オンにするのは頼まれたときだけ
 - 運用中のストリームのタスクでは、紐づいているアプリを別のアプリに変えられない
