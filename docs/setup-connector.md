@@ -2,7 +2,7 @@
 
 KEELLのコネクタ（MCP）をClaudeに追加し、KEELLのアカウントでサインインします。Skillは、このコネクタを使ってKEELLを操作します。コネクタがないと、Skillを入れてもKEELLは操作できません。
 
-詳しい手順と最新の画面は、KEELL利用ガイドの [ClaudeでKEELLを操作](https://doc.keell.jp/4216968af98c81a395aeed02d2d1bfa9) にあります。
+詳しい手順と最新の画面は、KEELL利用ガイドの [ClaudeでKEELLを操作](https://doc.keell.jp/2fd6968af98c82dd97d081778998e7d8) にあります。
 
 ## 使える条件
 
@@ -23,7 +23,7 @@ ClaudeにはKEELLが提供するコネクタが、コミュニティコネクタ
 
 先に組織のオーナーが、組織にKEELLを追加します。追加しただけではメンバーはまだ使えず、各メンバーが自分の画面で「連携」します。
 
-オーナーの設定がそろっていないと、メンバーが「常に許可」にしても毎回確認が出ます。オーナー向けの手順は [Claudeの組織にKEELLを追加する](https://doc.keell.jp/4216968af98c8168a503c5912d08eec6) を見てください。
+オーナーの設定がそろっていないと、メンバーが「常に許可」にしても毎回確認が出ます。オーナー向けの手順は [Claudeの組織にKEELLを追加する](https://doc.keell.jp/0dd6968af98c8206b11401e3c12b7761) を見てください。
 
 ## Claude Code
 
@@ -35,7 +35,7 @@ claude mcp add --transport http keell https://app.keell.jp/api/mcp
 
 ## ツールの権限
 
-ツールごとに「常に許可」「承認が必要」「ブロック済み」を選べます。おすすめは次のとおりです（利用ガイドの [MCPでKEELLを操作](https://doc.keell.jp/4216968af98c81bbbc54d64168ef0260) と同じ分け方です）。
+ツールごとに「常に許可」「承認が必要」「ブロック済み」を選べます。おすすめは次のとおりです（利用ガイドの [MCPでKEELLを操作](https://doc.keell.jp/6e56968af98c823cb4750199c890fef8) と同じ分け方です）。
 
 | 区分 | おすすめ | 例 |
 |---|---|---|

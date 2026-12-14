@@ -4,7 +4,7 @@
 
 ## MCP（AIからの操作）を使える人
 
-KEELLのプランと、使うAIツールのプランの両方が対象である必要がある（[MCPでKEELLを操作](https://doc.keell.jp/4216968af98c81bbbc54d64168ef0260)）。
+KEELLのプランと、使うAIツールのプランの両方が対象である必要がある（[MCPでKEELLを操作](https://doc.keell.jp/6e56968af98c823cb4750199c890fef8)）。
 
 - KEELL：Standardプラン（トライアル中を含む）のメンバー
 - 無料プランのユーザーとゲストユーザーは使えない
@@ -13,7 +13,7 @@ KEELLのプランと、使うAIツールのプランの両方が対象である�
 
 KEELLのツールが使えない、または作成・更新だけが失敗するときは、KEELLとAIツールの両方のプランと、ユーザーの種類が対象かを先に疑う。
 
-ClaudeのTeam・Enterpriseで、ツールを「常に許可」にしても毎回確認が出るときは、組織の設定が優先されている。組織のオーナーに設定を頼んでもらう（[Claudeの組織にKEELLを追加する](https://doc.keell.jp/4216968af98c8168a503c5912d08eec6)）。
+ClaudeのTeam・Enterpriseで、ツールを「常に許可」にしても毎回確認が出るときは、組織の設定が優先されている。組織のオーナーに設定を頼んでもらう（[Claudeの組織にKEELLを追加する](https://doc.keell.jp/0dd6968af98c8206b11401e3c12b7761)）。
 
 ## AIからできないこと
 
@@ -29,7 +29,7 @@ KEELLの画面で操作するよう案内する。
 Standardプラン以上でだけ使える機能：
 
 - 工数の計測（タイマー・予定工数）と、レポートの工数の指標
-- API・MCP（[APIでKEELLを操作](https://doc.keell.jp/4216968af98c81afaef1fcd0cc3601fb)、[MCPでKEELLを操作](https://doc.keell.jp/4216968af98c81bbbc54d64168ef0260)）
+- API・MCP（[APIでKEELLを操作](https://doc.keell.jp/3df6968af98c8343bcec0156c0d88b73)、[MCPでKEELLを操作](https://doc.keell.jp/6e56968af98c823cb4750199c890fef8)）
 
 料金や契約の詳細は、KEELLの利用ガイドか担当者に確かめてもらう。推測で答えない。
 

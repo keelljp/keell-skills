@@ -2,6 +2,9 @@
 
 KEELL公式Skill（keell）の変更点です。版の付け方：小さな直しは 0.x.y、項目の追加は 0.x.0。
 
+## v0.6.1（2026-12-14）
+- KEELL利用ガイドの移転に合わせて、参考ファイル（references/）と接続手順（docs/setup-connector.md）の利用ガイドへのリンクを、新しい記事に差し替え
+
 ## v0.6.0（2026-12-08）
 - KEELLの「アプリ」（タスクから開く静的なWebアプリ）を作れるように、作り方の参考ファイル `references/applets.md` と、ひな形とSDK `assets/applet-template/`（`index.html` `app.js` `style.css` `keell-applet.js`）を同梱
 - 「よくある依頼」に「アプリを作る・タスクに紐づける」を追加：作る前にアプリにできないことを伝える、ひな形から作る、チェックリストを通してからzipにする、登録と紐づけの手順
