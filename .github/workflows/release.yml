@@ -1,4 +1,5 @@
 # keell.zip を作り、Release に添付する
+# - main にマージされ、plugin.json の版のタグがまだないとき（タグとReleaseを自動で作る）
 # - GitHubの画面で Release を公開したとき（タグ v0.3.0 などを新規作成して公開）
 # - v0.3.0 のようなタグを push したとき
 name: release
@@ -7,6 +8,7 @@ on:
   release:
     types: [published]
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -27,11 +29,20 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "release" ]; then
             echo "TAG=${{ github.event.release.tag_name }}" >> "$GITHUB_ENV"
-          else
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             echo "TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          else
+            # main への push：plugin.json の版をタグにする。同じ版のタグがすでにあれば何もしない
+            TAG="v$(jq -r .version plugins/keell/.claude-plugin/plugin.json)"
+            echo "TAG=${TAG}" >> "$GITHUB_ENV"
+            if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+              echo "${TAG} はすでにあります。版が上がっていないので何もしません"
+              echo "SKIP=true" >> "$GITHUB_ENV"
+            fi
           fi
 
       - name: Check versions
+        if: env.SKIP != 'true'
         run: |
           V="${TAG#v}"
           PLUGIN=$(jq -r .version plugins/keell/.claude-plugin/plugin.json)
@@ -40,17 +51,20 @@ jobs:
           grep -q "^## v${V}（" CHANGELOG.md || { echo "CHANGELOG.md に v${V} がありません"; exit 1; }
 
       - name: Build keell.zip
+        if: env.SKIP != 'true'
         run: |
           cd plugins/keell/skills
           zip -r "$GITHUB_WORKSPACE/keell.zip" keell
           unzip -l "$GITHUB_WORKSPACE/keell.zip"
 
       - name: Release notes
+        if: env.SKIP != 'true'
         run: |
           awk -v v="## ${TAG}（" 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           cat notes.md
 
       - name: Publish
+        if: env.SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,5 +74,6 @@ jobs:
             BODY=$(gh release view "$TAG" --json body --jq .body)
             [ -n "$BODY" ] || gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "$TAG" keell.zip --title "$TAG" --notes-file notes.md
+            # タグがまだなければ、このコミットに付ける（main への push のとき）
+            gh release create "$TAG" keell.zip --title "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
           fi
