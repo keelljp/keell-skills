@@ -1,0 +1,38 @@
+body {
+	margin: 0;
+	font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+	font-size: 14px;
+	color: #222;
+}
+
+main {
+	display: grid;
+	gap: 12px;
+	max-width: 480px;
+	padding: 16px;
+}
+
+dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 12px;
+	margin: 0;
+}
+
+dt {
+	color: #666;
+}
+
+dd {
+	margin: 0;
+	word-break: break-all;
+}
+
+input {
+	width: 6em;
+}
+
+button {
+	justify-self: start;
+	padding: 6px 16px;
+}

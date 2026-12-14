@@ -15,6 +15,7 @@ KEELLのコネクタ（MCP）をつなぐと、Claudeから KEELL のタスク�
 - ストリームの進み具合（完了・着手できる・待ち）をまとめる
 - テンプレート・ストリームのカードを、線がカードの下を通らないように並べる
 - レポート（作業時間・待ち時間など）を確認する
+- タスクから開いて使うKEELLのアプリを作り、登録してタスクに紐づける
 
 依頼の例は [使い方](docs/usage.md) にまとめています。
 
@@ -63,6 +64,7 @@ plugins/keell/                    KEELLのプラグイン
   .claude-plugin/plugin.json
   skills/keell/SKILL.md           Skill本体
   skills/keell/references/        KEELLの仕様の参考ファイル（必要なときだけ読まれる）
+  skills/keell/assets/            アプリのひな形とSDK（applet-template/keell-applet.js）
 docs/                             利用者向けのドキュメント
 ```
 
