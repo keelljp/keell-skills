@@ -4,6 +4,7 @@ KEELLのタスクから開いて使う「アプリ」を作り、登録し、タ
 
 - ひな形：`assets/applet-template/`（`index.html` `app.js` `style.css` `keell-applet.js`）。新しく作るときは、このフォルダをまるごとコピーして書き足す
 - SDK：`assets/applet-template/keell-applet.js`。中身は書き換えない
+- 画面での操作手順（登録、タスクへの紐づけ、URLパラメータの設定、変更と削除）は、利用ガイドの「[アプリ機能](https://doc.keell.jp/4366968af98c818cba74c09f05c60234)」を案内する
 
 ## 1. アプリとは
 
