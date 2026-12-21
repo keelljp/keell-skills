@@ -82,7 +82,7 @@ KEELLのツールは、どれも `workspace` 引数（ワークスペースのUR
 4. タスクの説明（description）はマークダウンで書ける。見出し・箇条書き・番号付きリスト・太字は保存時に変換される。入れ子のリストは入れ子にならないので避ける
 5. `stream_template_workflow_get` でノードIDを取り、`stream_template_workflow_edge_create` でつなぐ（下の「カードを置く・つなぐ」）
 6. タグは `tag_create`（`userId: null` でワークスペースのタグ）で作れる。テンプレートに付けるときは `stream_template_batch_update` の `tags.add`
-7. ユーザーが画面で中身を確かめてから `stream_template_publish_template` で公開する
+7. ユーザーが画面で中身を確かめてから `stream_template_publish_template` で公開する。公開（運用中にする）するたびに、その時点の内容が新しい版として保存される。運用中のテンプレートを直すときは、いったん作成中に戻してから直す
 
 **アプリを作る・タスクに紐づける**
 KEELLの「アプリ」は、タスクから開くHTML・CSS・JavaScriptだけの小さなWebアプリ。開いたタスクの完了と、そのタスクへのファイルの添付ができる。作る・直す・登録する・紐づけるときは、先に `references/applets.md` を読み、ひな形 `assets/applet-template/` をコピーして作る。
@@ -136,8 +136,8 @@ KEELLの仕組みや設定について聞かれたら、推測で答えず、次
 
 | 聞かれたこと | 読むファイル |
 |---|---|
-| テンプレート・ストリーム・タスクの関係、ユーザータイプ、権限、ゲスト、ユーザーグループ | `references/concepts.md` |
-| 担当者、申し送り、マイタスクの公開範囲・繰り返し、クイックメモ、削除と復元 | `references/tasks.md` |
+| テンプレート・ストリーム・タスクの関係、テンプレートの版と変更リクエスト、ホワイトボード、ユーザータイプ、権限、ゲスト、ユーザーグループ | `references/concepts.md` |
+| 担当者、申し送り、マイタスクの公開範囲・繰り返し、Googleカレンダー連携、クイックメモ、削除と復元 | `references/tasks.md` |
 | 作成中と運用中、タスクグループの順番と同時、定期作成、AIストリーム作成、通知 | `references/streams.md` |
 | レポートの指標、工数の計測 | `references/reports.md` |
 | 使える条件（プラン）、AIからできないこと、KEELLにない機能 | `references/limits.md` |
@@ -152,4 +152,4 @@ KEELLの仕組みや設定について聞かれたら、推測で答えず、次
 
 ---
 
-v0.6.2（2026-12-18）
+v0.7.0（2026-12-21）
