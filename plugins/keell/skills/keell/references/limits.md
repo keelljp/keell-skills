@@ -30,6 +30,7 @@ Standardプラン以上でだけ使える機能：
 
 - 工数の計測（タイマー・予定工数）と、レポートの工数の指標
 - API・MCP（[APIでKEELLを操作](https://doc.keell.jp/3df6968af98c8343bcec0156c0d88b73)、[MCPでKEELLを操作](https://doc.keell.jp/6e56968af98c823cb4750199c890fef8)）
+- アプリ（無料プラン以外のすべてのプラン。`references/applets.md`）
 
 料金や契約の詳細は、KEELLの利用ガイドか担当者に確かめてもらう。推測で答えない。
 
