@@ -8,11 +8,22 @@
  *   const app = await keell.ready();
  *   app.context.params   // タスクに設定したパラメータ
  *   app.context.taskId   // 開いたタスクの ID
+ *   await app.getTask();                   // 開いたタスク（説明・コメント・添付も）
+ *   await app.getStreamTasks();            // 同じストリームのタスク
+ *   await app.getNextTasks();              // 次のタスク
+ *   await app.updateTask({ description: "本文", tagIds: [] }); // 説明とタグの編集
+ *   await app.comment("本文");             // 開いたタスクへのコメント
+ *   await app.attachLink("https://...", "名前");
+ *   await app.updateStreamProperties({ key: "value" });
+ *   await app.skipTask();
  *   await app.completeTask({ effortMinutes: 30 }); // 工数（分）。工数計測が有効なタスクでは必須
  *   await app.attachFile(file);            // File、または Blob と名前
+ *   await app.commentNextTasks("本文");     // 次のタスクにコメントする（完了する前に呼ぶ）
+ *   await app.attachFileToNextTasks(file); // 次のタスクに添付する（完了する前に呼ぶ）
+ *   await app.attachLinkToNextTasks("https://...", "名前");
  *   await app.request("method", args);     // 上記以外の操作（KEELL 側が許可したものだけ通る）
  *
- * 設定画面のプレビュー（mode: "preview"）では completeTask / attachFile は失敗する。
+ * 設定画面のプレビュー（mode: "preview"）では、タスクの操作はすべて失敗する。
  */
 (() => {
 	var init = new Promise((resolve) => {
@@ -60,6 +71,25 @@
 			mode: initial.data.mode,
 			context: initial.data.context || {},
 			request: call,
+			getTask: () => call("task.get"),
+			/** 同じストリームのタスクの配列。マイタスクでは空 */
+			getStreamTasks: () => call("stream.getTasks"),
+			/** このタスクを完了したときに次になるタスクの配列 */
+			getNextTasks: () => call("nextTasks.list"),
+			/** タスクに付けられるワークスペースのタグの配列 */
+			getTags: () => call("tags.list"),
+			/** changes.description: Markdown、changes.tagIds: タグの ID の配列。どちらも全体を置き換える */
+			updateTask: (changes) =>
+				call("task.update", {
+					description: changes ? changes.description : undefined,
+					tagIds: changes ? changes.tagIds : undefined,
+				}),
+			comment: (text) => call("task.comment", { text: text }),
+			/** 渡したキーだけを書き換える。ほかのプロパティは残る */
+			updateStreamProperties: (properties) =>
+				call("stream.updateProperties", { properties: properties }),
+			/** 成功すると KEELL がアプリを閉じる */
+			skipTask: () => call("task.skip"),
 			/** options.effortMinutes: 工数（分、1 以上の整数） */
 			completeTask: (options) =>
 				call("task.complete", {
@@ -67,6 +97,16 @@
 				}),
 			attachFile: (file, name) =>
 				call("task.attachFile", { file: file, name: name }),
+			attachLink: (url, name) =>
+				call("task.attachLink", { url: url, name: name }),
+			/** 次のタスクすべてにコメントする。{ taskCount } を返す（次のタスクがなければ 0） */
+			commentNextTasks: (text) => call("nextTasks.comment", { text: text }),
+			/** 次のタスクすべてに添付する。{ taskCount } を返す（次のタスクがなければ 0） */
+			attachFileToNextTasks: (file, name) =>
+				call("nextTasks.attachFile", { file: file, name: name }),
+			/** 次のタスクすべてにリンクを付ける。{ taskCount } を返す（次のタスクがなければ 0） */
+			attachLinkToNextTasks: (url, name) =>
+				call("nextTasks.attachLink", { url: url, name: name }),
 		};
 	}
 

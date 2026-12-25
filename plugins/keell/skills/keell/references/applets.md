@@ -13,12 +13,17 @@ KEELLのタスクから開いて使う「アプリ」を作り、登録し、タ
 - 利用者がタスクから「アプリを開く」と、KEELLの画面の中に**iframe**で表示される
 - アプリはKEELLとは**別のドメイン**（`https://{アプリID}.app.keell-apps.jp/...`）で動く
 - KEELLのデータを操作するときは、SDK（`keell-applet.js`）を通してKEELLの画面に依頼する。KEELLの画面が、開いているユーザーとして実行する。**アプリからKEELLのAPIをfetchで直接呼ぶことはできない**
-- SDKでできるのは、開いたタスクの完了と、そのタスクへのファイルの添付だけ。ほかのタスクの読み書き・一覧の取得はできない。できないことが要件に入っていたら、作る前にユーザーに伝える
+- SDKでできるのは次のことだけ（詳しくは4章）
+  - 読み取る：開いたタスク、同じストリームのタスク、次のタスク、ワークスペースのタグ
+  - 開いたタスクを操作する：説明とタグの編集、コメント、ファイルとリンクの添付、完了、スキップ
+  - 次のタスクへ申し送る：コメント、ファイルとリンクの添付
+  - ストリームのプロパティを書き換える
+- ほかのストリームのタスクの読み取り、タスクの作成、担当者や期限の変更、開いたタスク以外の編集・完了・スキップ、添付ファイルの中身の読み取りはできない。できないことが要件に入っていたら、作る前にユーザーに伝える
 - 無料プラン以外のすべてのプランで使える。登録・変更・削除はオーナー・管理者、紐づけはそのタスク（テンプレート）を編集できる人、開いて使うのは紐づけたタスクを開ける人（ゲストユーザーも開ける）
 
 ## 2. 作る手順
 
-1. **要件を確かめる**：何をするアプリか、どのタスクで使うか、KEELLから受け取る値（パラメータ）、完了時に工数を渡すか、添付するファイルがあるか。要件に1章の「できないこと」が入っていないかを見る
+1. **要件を確かめる**：何をするアプリか、どのタスクで使うか、KEELLから受け取る値（パラメータ）、完了時に工数を渡すか、添付するファイルがあるか、読み取る・書き換えるものは何か、開く人にその権限があるか（4章）。要件に1章の「できないこと」が入っていないかを見る
 2. **ひな形をコピーして書く**：`assets/applet-template/` を作業用のフォルダにコピーし、`index.html` `app.js` `style.css` を書き換える。3章のルールを守る。ファイルを足すときも、許可された拡張子だけにする
 3. **確かめる**：7章のチェックリストを1つずつ通す。ファイル数・合計サイズ・拡張子・`/` で始まるパス・インラインスクリプトは、目で見ずにコマンドで確かめる
 4. **zipにする**：`index.html` がzipの**ルート**に来るように、フォルダの中に入ってから固める（例：`cd app && zip -r ../app.zip .`）。`.DS_Store` などの隠しファイルを入れない
@@ -130,7 +135,104 @@ const app = await keell.ready();
 - キーに `taskId` `streamId` `workspace` `token` `apiOrigin` `t` は使えない
 - パラメータは最大20個、キーは64文字まで
 
-### 4.4 タスクを完了する：`app.completeTask(options?)`
+### 4.4 読み取る：`app.getTask()` / `app.getStreamTasks()` / `app.getNextTasks()` / `app.getTags()`
+
+```js
+const task = await app.getTask(); // 開いているタスク
+const streamTasks = await app.getStreamTasks(); // 同じストリームのタスク（配列）
+const nextTasks = await app.getNextTasks(); // 次のタスク（配列）
+const tags = await app.getTags(); // ワークスペースのタグ [{ id, text, color }]
+```
+
+タスクの中身：
+
+| キー | 型 | 内容 |
+|---|---|---|
+| `id` / `title` | string | タスクのIDと名前 |
+| `status` | `"open"` / `"done"` / `"skipped"` | 未完了・完了・スキップ |
+| `isReady` | boolean | 着手できるか（前のタスクが終わっているか） |
+| `startDate` / `dueDate` | string（`YYYY-MM-DD`） | 開始日と期限日（日本時間）。開始日はないとき `null` |
+| `tags` | `{ id, text, color }[]` | タグ |
+| `collaborators` | `{ type, role, name }[]` | 担当者。`type` は `user` / `userGroup`、`role` は `admin` / `editor` / `executor` / `follower` |
+| `comments` | `{ id, userName, text, createdAt }[]` | コメント（古い順） |
+| `attachments` | `{ id, type, name, size, url }[]` | 添付。`type` は `file` / `link`、`url` はリンクだけに入る |
+| `description` | string | 説明のテキスト。**`getTask()` だけ**に入る |
+
+- 開いている利用者に見えるタスクだけが返る。人によって結果が変わることがある
+- 担当していないプライベートタスクは、コメントと添付が空になる
+- `getStreamTasks()` は、完了・スキップしたタスクも返す。マイタスクでは空の配列。並びは期限日の順で、フローの順番ではない
+- `getNextTasks()` は、開いているタスクを完了したときに次になるタスクを返す。ないときは空の配列
+- 添付ファイルの中身は読み取れない
+- 値は開いた時点のものではなく、呼んだ時点のもの。書き換えたあとは読み直す
+
+### 4.5 タスクを編集・コメントする：`app.updateTask(changes)` / `app.comment(text)`
+
+```js
+await app.updateTask({ description: "## 結果\n- 問題なし" });
+
+// タグは全体の置き換え。足すときは今のタグも渡す
+const task = await app.getTask();
+await app.updateTask({ tagIds: [...task.tags.map((tag) => tag.id), newTagId] });
+
+await app.comment("確認が終わりました。");
+```
+
+- 編集できるのは、開いているタスクの説明とタグだけ。担当者や期限などは変えられない
+- `description` はMarkdownで渡す。**今の説明を全部置き換える**。空にはできない。`getTask()` の説明は書式や画像を落としたテキストなので、読んだ値を書き戻すと書式と画像が消える
+- `tagIds` に `[]` を渡すと、タグがすべて外れる。渡せるIDは `getTags()` と、タスクに付いているタグのもの
+- 編集には、タスクかストリームの管理者・編集者の権限が必要。**タスクの実行者は編集できない**。コメントは、タスクを見られる人なら誰でもできる
+- 成功すると、それぞれ `{ updated: true }`、`{ commented: true }` を返す
+
+### 4.6 ストリームのプロパティを書き換える：`app.updateStreamProperties(properties)`
+
+```js
+await app.updateStreamProperties({ orderNo: "A-001", amount: "12000" });
+```
+
+- 渡したキーだけを書き換え、なければ追加する。ほかのプロパティはそのまま残る。キーの削除はできない
+- 値は文字列だけ。キーは64文字、値は2,000文字、プロパティは50個まで
+- **ストリームの管理者・編集者だけ**が実行できる。タスクの権限だけでは失敗する。マイタスクでも失敗する
+- `app.context.params` は開いた時点の値なので、書き換えても変わらない。次に開いたときから新しい値になる
+- 同じストリームのプロパティを同時に書き換えると、あとの保存が優先される
+- 成功すると `{ updated: true }` を返す
+
+### 4.7 ファイルやリンクを添付する：`app.attachFile(file, name?)` / `app.attachLink(url, name?)`
+
+```js
+// <input type="file"> で選ばれたファイル
+await app.attachFile(input.files[0]);
+
+// アプリで作ったデータ（Blob の場合は名前が必須）
+const blob = new Blob([csvText], { type: "text/csv" });
+await app.attachFile(blob, "result.csv");
+
+// リンク（名前を省略すると URL がそのまま名前になる）
+await app.attachLink("https://example.com/spec", "仕様書");
+```
+
+- アプリを開いたタスクに添付される
+- 1ファイル10 MBまで。リンクは `http://` か `https://` で始まるURLだけ
+- 成功すると `{ attached: true }` を返す
+
+### 4.8 次のタスクへ申し送る：`app.commentNextTasks(text)` / `app.attachFileToNextTasks(file, name?)` / `app.attachLinkToNextTasks(url, name?)`
+
+```js
+// 完了するとアプリが閉じるので、完了する前に呼ぶ
+await app.commentNextTasks("見積書を作成しました。確認をお願いします。");
+await app.attachFileToNextTasks(blob, "estimate.csv");
+await app.completeTask({ effortMinutes: 30 });
+```
+
+- 開いているタスクを完了したときに次になるタスクの、コメント欄とファイルに入る
+- **必ず `completeTask` より前に呼ぶ**。完了するとアプリが閉じる
+- 次のタスクが複数あるときは、そのすべてに入る。アプリから送り先は選べない。送り先は `getNextTasks()` で確かめられる
+- 次のタスクの編集権限はなくてもよい。ただし、利用者が見られないタスク（担当していないプライベートタスクなど）には入らない
+- コメントの先頭には、KEELLの画面からの申し送りと同じ `[申し送り]` が付く
+- 引数と上限は、`attachFile` / `attachLink` と同じ
+- 成功すると `{ taskCount: 1 }` のように、入れたタスクの数を返す。次のタスクがないとき（最後のタスクやマイタスク）は、失敗せずに `{ taskCount: 0 }` を返す
+- 呼ぶたびに追加される。申し送りのあとで完了に失敗し、もう一度実行するときは、二重に送らないようにする
+
+### 4.9 タスクを完了する：`app.completeTask(options?)`
 
 ```js
 await app.completeTask({ effortMinutes: 30 });
@@ -145,26 +247,21 @@ await app.completeTask({ effortMinutes: 30 });
 - 工数計測が有効かどうかはアプリからは分からない。工数の入力欄を用意して、値を渡す
 - 成功すると `{ completed: true }` を返し、その直後にKEELLがアプリの画面を閉じる。完了後の表示や処理には頼らない（表示は呼ぶ前に出しておく）
 
-### 4.5 ファイルを添付する：`app.attachFile(file, name?)`
+### 4.10 タスクをスキップする：`app.skipTask()`
 
 ```js
-// <input type="file"> で選ばれたファイル
-await app.attachFile(input.files[0]);
-
-// アプリで作ったデータ（Blob の場合は名前が必須）
-const blob = new Blob([csvText], { type: "text/csv" });
-await app.attachFile(blob, "result.csv");
+await app.skipTask();
 ```
 
-- アプリを開いたタスクに添付される
-- 1ファイル10 MBまで
-- 成功すると `{ attached: true }` を返す
+- スキップできるのは、アプリを開いたタスク自身だけ。必要な権限は完了と同じ
+- 「アプリからのみ完了を許可する」が設定されていても、KEELLの画面からスキップできる
+- 成功すると `{ skipped: true }` を返し、完了と同じく、その直後にKEELLがアプリの画面を閉じる
 
-### 4.6 その他の依頼：`app.request(method, args)`
+### 4.11 その他の依頼：`app.request(method, args)`
 
-上の2つ以外の操作用。現在KEELLが受け付ける `method` は `task.complete` と `task.attachFile` だけで、それ以外は失敗する。通常は `completeTask` / `attachFile` を使う。
+ここまでに挙げたもの以外の操作用。今は、KEELLが受け付ける操作にはすべて専用のメソッドがあり、それ以外は失敗する。新しい操作が増えたときに使うものなので、通常は `completeTask` などのメソッドを使う。
 
-### 4.7 エラー
+### 4.12 エラー
 
 すべての操作はPromiseを返し、失敗すると `Error` でrejectされる。必ず `try / catch` で受けて、`error.message` を利用者に表示する。エラーの文言は変わることがあるので、文言で処理を分けない。
 
@@ -177,6 +274,15 @@ await app.attachFile(blob, "result.csv");
 | Blobに名前を渡していない | `file name is required` |
 | ファイルが10 MBを超えている | `File is too large` |
 | 添付のアップロードや保存に失敗した | `failed to attach the file` など |
+| コメントが空 | `text is required` |
+| コメントの保存に失敗した | `failed to comment on the task` |
+| リンクのURLが正しくない | `url must start with http:// or https://` |
+| 編集の権限がない、保存に失敗した | `failed to update the task` |
+| 説明が空 | `description must not be empty` |
+| スキップの権限がない、保存に失敗した | `failed to skip the task` |
+| マイタスクでプロパティを書き換えようとした | `this task does not belong to a stream` |
+| プロパティの値が文字列でない | `property values must be strings` |
+| 次のタスクへのコメントの保存に失敗した | `failed to comment on the next tasks` |
 | 受け付けていない操作 | `unsupported method: ...` |
 
 ## 5. ひな形
@@ -242,4 +348,7 @@ await app.attachFile(blob, "result.csv");
 - [ ] アプリのファイルは開いた直後に読み込んでいる（時間がたってから読み込まない）
 - [ ] 消えて困るデータを `localStorage` だけに保存していない
 - [ ] 工数を記録するタスクで使うなら、完了で工数（`effortMinutes`）を渡している（工数計測が有効かどうかはアプリから分からないので、分からなければ工数の入力欄を用意して渡す）
+- [ ] 次のタスクへの申し送りやプロパティの書き換えは、タスクの完了・スキップより前に呼んでいる
+- [ ] 読み取った値も `textContent` で表示している（コメントや説明は利用者が自由に書ける）
+- [ ] タスクの編集とプロパティの書き換えは、権限がない人が開いたときの表示を用意している
 - [ ] すべてのSDKの呼び出しで、失敗したときに利用者へ結果を表示している
