@@ -67,7 +67,7 @@ KEELLのツールは、どれも `workspace` 引数（ワークスペースのUR
 `task_create` に `tasks: [{ title, dueDate }]`。ストリームを指定しなければマイタスクになる。説明（description）はマークダウンで書ける。
 
 **完了・スキップ・期限の変更**
-完了は `task_complete`、スキップは `task_skip`。期限をまとめてずらすときは `task_batch_update` の `dueDate: { add: 日数 }`、同じ日にそろえるときは `dueDate: { set: "YYYY-MM-DD" }`。
+完了は `task_complete`、スキップは `task_skip`。期限をまとめてずらすときは `task_batch_update` の `dueDate: { add: 日数 }`、同じ日にそろえるときは `dueDate: { set: "YYYY-MM-DD" }`。工数計測が有効なストリームのタスクは、工数（分）を渡さないと完了できない。完了の前に、かかった時間をユーザーに聞き、`task_complete` の `efforts` に1以上の分で渡す。失敗したら工数の不足を先に疑う。工数の記録・書き換え・タイマーは `references/reports.md` の「工数」。
 
 **テンプレートからストリームを起動する**
 1. `stream_template_list` でテンプレートを探す
@@ -126,7 +126,6 @@ KEELLの「アプリ」は、タスクから開くHTML・CSS・JavaScriptだけ�
 
 - ファイルの添付（MCPからはできない。タスクに紐づけたアプリからなら、開いた人が添付できる）
 - アバターの変更、通知のミュート
-- 工数の記録とタイマー（工数は `stream_workflow_effort_get` で読める）
 
 できないことを頼まれたら、できないと伝え、KEELLの画面での操作を案内する。
 
@@ -152,4 +151,4 @@ KEELLの仕組みや設定について聞かれたら、推測で答えず、次
 
 ---
 
-v0.8.0（2026-12-25）
+v0.8.1（2026-12-28）
