@@ -39,4 +39,6 @@
 
 - 工数は `stream_workflow_effort_get` で読める
 - 予定工数は、画面と同じくテンプレートのタスクに設定できる（`task_template_create`・`task_template_update` の `estimatedEffortMinutes`、分単位）
-- タイマーの開始・停止と工数の記録はできない。KEELLの画面で操作してもらう
+- 工数の記録：タスクを完了するときに `task_complete` の `efforts` で分を渡す（操作した本人の工数になる）。工数計測が有効なストリームの通常タスクでは1以上が必須。あとから直すときは `task_effort_update`（ユーザーごとの分。保存済みの工数はすべて置き換わるので、先に `task_efforts_list` で今の値を読み、残す人の分も含めて渡す）
+- タイマー：`task_time_entry_track` で本人の計測を開始・一時停止・再開・終了できる。計測できるのは一人一つのタスクだけで、ほかを計測中なら先に一時停止か終了する。計測中のタスクは `task_tracking` で確かめる
+- 工数の書き換え（`task_effort_update`）は、ほかの人の工数も置き換わるので、実行前に「どのタスクの・誰の・何分」を見せて確認を取る
