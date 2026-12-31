@@ -73,7 +73,7 @@ JavaScriptの `fetch` も同じ（`fetch("./data.json")` はOK、`fetch("/data.j
 | インラインスクリプト（`<script>...</script>`、`onclick="..."` などの属性） | JavaScriptは `.js` ファイルに書き、`addEventListener` でイベントを登録する |
 | `eval`、`new Function`、文字列を渡す `setTimeout` | 使わない |
 | CDNなど外部のスクリプト・CSS・フォントの読み込み | ライブラリやフォントもファイルとしてzipに同梱する |
-| 外部への通信（fetch / XMLHttpRequest / WebSocket） | 使わない。必要なデータはzipにJSONとして入れるか、KEELLから渡されるパラメータを使う |
+| `http://` への通信、WebSocket | 外部のAPIは `https://` で呼ぶ（下の「外部のAPIとの通信」を参照） |
 | 外部の画像の表示 | 画像はzipに同梱する（`data:` / `blob:` のURLは使える） |
 | フォームの送信（外部へのPOST） | 使わない。入力値はJavaScriptで扱う |
 | KEELLの画面（親ウィンドウ）のDOMやURLを読む、親のタブを移動させる | できない。KEELLへの依頼はSDKを使う |
@@ -81,11 +81,19 @@ JavaScriptの `fetch` も同じ（`fetch("./data.json")` はOK、`fetch("/data.j
 
 使えるもの：
 
+- `https://` の外部APIとの通信（`fetch` / `XMLHttpRequest`）
 - インラインの `style` 属性と `<style>` タグ
 - `localStorage` / `sessionStorage`（アプリごとに分かれている）。ただしアプリはKEELLとは別サイトのiframeで動くため、ブラウザ（特にSafari）によっては保存した値が消えることがある。消えて困るデータの保存には使わず、結果はファイルの添付（`attachFile`）などでKEELLに残す
 - 新しいタブを開くリンク（`target="_blank"`）
 - `alert` / `confirm` / `prompt`
 - ファイルのダウンロード（`<a download>` やBlob URL）
+
+**外部のAPIとの通信**
+
+- 応答を読むには、相手のAPIがアプリのドメイン（`https://{アプリID}.app.keell-apps.jp`）からの呼び出しをCORSで許可している必要がある。許可していないAPIでも送信だけは届くことがあるが、応答は読めない
+- 外部に送った情報はKEELLの管理の外に出る。タスクの内容や添付など、KEELLから受け取った情報を送るときは、必要な項目だけに絞り、**どこに何を送るかを画面に表示**する
+- APIキーやWebhookのURLなど、知られると困る値をアプリに書かない（3.4を参照）
+- 通信に失敗したときの表示を用意する
 
 ### 3.4 その他
 
@@ -340,7 +348,8 @@ await app.skipTask();
 - [ ] `keell-applet.js` を同梱し、アプリ本体より前に読み込んでいる
 - [ ] すべてのパスが相対パス（`/` で始まらない）
 - [ ] インラインスクリプト・`onclick` などの属性・`eval` を使っていない
-- [ ] 外部のCDN・API・画像・フォントを使っていない（必要なものは同梱している）
+- [ ] 外部のCDN・画像・フォントを使っていない（必要なものは同梱している）
+- [ ] 外部のAPIを使うときは `https://` で呼び、送り先と送る内容を画面に表示し、失敗したときの表示を用意している
 - [ ] 使っている拡張子が許可されたものだけ（README・ソースマップ・隠しファイルが入っていない）で、ファイル数と容量が上限内
 - [ ] KEELLから受け取った値は `textContent` で表示している
 - [ ] 秘密情報を含めていない
